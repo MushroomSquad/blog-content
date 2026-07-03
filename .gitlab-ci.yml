@@ -1,0 +1,19 @@
+stages:
+  - validate
+  - trigger
+
+validate-frontmatter:
+  stage: validate
+  image: node:22-alpine
+  script:
+    - npm install zod gray-matter
+    - node scripts/validate-frontmatter.mjs .
+
+trigger-site-build:
+  stage: trigger
+  needs: [validate-frontmatter]
+  trigger:
+    project: $SITE_REPO_PROJECT_PATH
+    branch: main
+    strategy: depend
+  only: [main]
